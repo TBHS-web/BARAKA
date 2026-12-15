@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b3b"><link rel="manifest" href="manifest.json">
+<title>BARAKA — Mon budget</title>
+<style>
+:root{--g:#174b3b;--g2:#2e7958;--bg:#f4f7f5;--line:#e3eae5;--muted:#68766e;--red:#b64d4d;--card:#fff;--font-body:Arial,sans-serif;--font-title:Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#203027;font:15px var(--font-body)}
+main{max-width:1050px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{background:var(--g);color:white;border-radius:13px;padding:10px 15px;font-weight:900;font-size:22px;letter-spacing:2px}
+.sub{color:var(--muted);font-size:12px;margin-top:3px}.btn,button{border:0;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer}.primary{background:var(--g);color:#fff}.soft{background:#e6f0e9;color:var(--g)}
+nav{display:flex;gap:6px;overflow:auto;background:#eaf0ec;padding:5px;border-radius:12px;margin:20px 0}nav button{background:transparent;color:var(--muted);white-space:nowrap}nav button.active{background:var(--card);color:var(--g)}
+section{display:none}section.active{display:block}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px;box-shadow:0 5px 20px #173e2b08}
+small,.muted{color:var(--muted)}.value{font-size:23px;font-weight:800;margin-top:5px}.green{color:var(--g2)}.red{color:var(--red)}
+h1,h2,.logo{font-family:var(--font-title)}h2{font-size:18px;margin:18px 0 10px}.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:700}input,select,textarea{padding:11px;border:1px solid var(--line);border-radius:9px;background:white;font:inherit;width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right}.bar{height:9px;background:#edf1ee;border-radius:20px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--g2)}
+.row{display:flex;justify-content:space-between;gap:10px;margin:10px 0;font-size:13px}.empty{text-align:center;color:var(--muted);padding:18px}.danger{background:none;color:var(--red);padding:4px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:700px){main{padding:13px}.cards{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.value{font-size:20px}form{grid-template-columns:1fr}.full{grid-column:auto}}
+</style></head>
+<body><main>
+<header><div><div class="logo">BARAKA</div><div class="sub">Bien gérer. Moins gaspiller. Mieux vivre.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="soft" id="installApp" hidden>Installer BARAKA</button><button class="soft" id="export">Exporter mes données</button></div></header>
+<nav><button class="active" data-tab="home">Accueil</button><button data-tab="ops">Opérations</button><button data-tab="budgets">Budgets</button><button data-tab="notes">Mon carnet</button><button data-tab="settings">Personnaliser</button><button data-tab="tips">Conseils</button></nav>
+<section class="active" id="home">
+ <div class="row"><h2>Mon tableau de bord</h2><input id="month" type="month" style="max-width:165px"></div>
+ <div class="cards">
+  <div class="card"><small>Revenus</small><div class="value green" id="in">0 F CFA</div></div>
+  <div class="card"><small>Dépenses</small><div class="value red" id="out">0 F CFA</div></div>
+  <div class="card"><small>Solde du mois</small><div class="value" id="balance">0 F CFA</div></div>
+  <div class="card"><small>Épargne notée</small><div class="value green" id="saved">0 F CFA</div></div>
+ </div>
+ <div class="columns"><div><h2>Dépenses par catégorie</h2><div class="card" id="bycat"><div class="empty">Aucune dépense ce mois-ci.</div></div></div><div><h2>Dernières opérations</h2><div class="card" id="recent"><div class="empty">Ajoutez votre première opération.</div></div></div></div>
+</section>
+<section id="ops"><h2>Ajouter une opération</h2><div class="card"><form id="form">
+ <div class="field"><label>Type</label><select id="type"><option value="expense">Dépense</option><option value="income">Revenu</option></select></div>
+ <div class="field"><label>Montant (FCFA)</label><input id="amount" type="number" min="1" required placeholder="Ex. 10000"></div>
+ <div class="field"><label>Catégorie</label><select id="category"></select></div>
+ <div class="field"><label>Date</label><input id="date" type="date" required></div>
+ <div class="field full"><label>Description facultative</label><input id="desc" maxlength="100" placeholder="Ex. Achat de nourriture"></div>
+ <div class="full" style="text-align:right"><button class="primary">Enregistrer</button></div>
+ </form></div><h2>Historique</h2><div class="card" style="overflow:auto"><table><thead><tr><th>Date</th><th>Opération</th><th>Catégorie</th><th>Montant</th><th></th></tr></thead><tbody id="history"></tbody></table><div class="empty" id="none">Aucune opération enregistrée.</div></div>
+</section>
+<section id="budgets"><h2>Définir une limite mensuelle</h2><div class="card"><form id="budgetForm">
+ <div class="field"><label>Catégorie</label><select id="bcat"></select></div><div class="field"><label>Limite (FCFA)</label><input id="limit" type="number" min="1" required placeholder="Ex. 40000"></div>
+ <div class="full" style="text-align:right"><button class="primary">Enregistrer la limite</button></div>
+ </form></div><h2>Suivi des budgets</h2><div class="card" id="budgetList"><div class="empty">Aucune limite définie.</div></div></section>
+<section id="notes"><h2>Mon carnet personnel</h2><p class="muted">Notez une idée, un rappel ou un projet. Vous pouvez aussi enregistrer votre voix.</p>
+ <div class="card"><form id="noteForm"><div class="field full"><label>Titre de la note</label><input id="noteTitle" maxlength="80" placeholder="Ex. Préparer la rentrée scolaire" required></div><div class="field full"><label>Ma note</label><textarea id="noteText" rows="4" maxlength="3000" placeholder="Écrivez votre idée ou votre rappel..."></textarea></div><div class="field"><label>Associer à un projet (facultatif)</label><input id="noteProject" maxlength="80" placeholder="Ex. Ramadan, voyage..."></div><div class="full" style="text-align:right"><button class="primary">Enregistrer la note</button></div></form></div>
+ <div class="card"><b>🎙️ Enregistrement audio</b><p class="muted" id="audioStatus">Autorisez l'accès au microphone pour enregistrer une note vocale.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="primary" id="recordAudio" type="button">● Démarrer l'enregistrement</button><button class="soft" id="stopAudio" type="button" disabled>■ Arrêter et conserver</button></div><audio id="audioPreview" controls style="display:none;width:100%;margin-top:10px"></audio><p class="muted">L'audio sera conservé sur cet appareil. Le microphone nécessite votre autorisation.</p></div>
+ <h2>Mes notes enregistrées</h2><div id="notesList"></div></section>
+<section id="settings"><h2>Personnaliser BARAKA</h2><div class="card"><h3>Police des textes</h3><div class="field"><label>Choisir la police</label><select id="bodyFont"><option value="Arial, sans-serif">Arial — simple</option><option value="Verdana, sans-serif">Verdana — très lisible</option><option value="Trebuchet MS, sans-serif">Trebuchet — moderne</option><option value="Georgia, serif">Georgia — élégante</option><option value="'Times New Roman', serif">Times New Roman — classique</option></select></div><h3>Police des titres</h3><div class="field"><label>Choisir la police des titres</label><select id="titleFont"><option value="Georgia, serif">Georgia — raffinée</option><option value="Arial, sans-serif">Arial — moderne</option><option value="'Times New Roman', serif">Times New Roman — classique</option><option value="Trebuchet MS, sans-serif">Trebuchet — douce</option></select></div><div class="card" style="margin-top:12px"><h2 id="fontSample">Mon budget, mes projets</h2><p id="fontSampleText">Voici un aperçu de la police choisie pour vos textes dans BARAKA.</p></div></div>
+ <div class="card"><h3>Arrière-plan</h3><div class="field"><label>Choisir une ambiance</label><select id="themeChoice"><option value="emerald">Émeraude & ivoire</option><option value="sand">Sable & champagne</option><option value="rose">Rose poudré</option><option value="night">Vert nuit</option><option value="blue">Bleu doux</option></select></div><p class="muted">Vos choix sont enregistrés automatiquement sur cet appareil.</p></div></section>
+<section id="tips"><h2>Des habitudes pour éviter le gaspillage</h2><div class="columns">
+ <div class="card"><b>📝 Préparer ses achats</b><p class="muted">Faire une liste avant les courses aide à éviter les achats impulsifs.</p></div>
+ <div class="card"><b>💡 Suivre les factures</b><p class="muted">Comparer eau et électricité chaque mois permet de repérer les variations.</p></div>
+ <div class="card"><b>🥗 Éviter le gaspillage alimentaire</b><p class="muted">Planifier les repas et utiliser les aliments disponibles avant d'en acheter d'autres.</p></div>
+ <div class="card"><b>🎯 Distinguer besoins et envies</b><p class="muted">Prévoir d'abord les dépenses nécessaires, puis les loisirs selon ses moyens.</p></div>
+ </div><div class="card"><b>Notre principe</b><p class="muted">BARAKA ne juge pas les choix personnels. Elle donne une vision claire des dépenses pour aider chacun à décider en connaissance de cause.</p></div></section>
+<footer>BARAKA — Première version de test. Les données sont enregistrées sur cet appareil.</footer>
+</main>
+<script>
+const cats={expense:["Logement","Électricité et eau","Alimentation","Transport","Santé","Éducation","Loisirs","Habillement","Enfants et famille","Dons et solidarité","Épargne","Autres"],income:["Salaire","Commerce / activité","Aide reçue","Allocation","Autres revenus"]};
+const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('fr-FR').format(n)+" F CFA";
+let db=JSON.parse(localStorage.getItem("baraka-v1")||'{"ops":[],"budgets":{}}');db.ops=db.ops||[];db.budgets=db.budgets||{};db.notes=db.notes||[];db.preferences=db.preferences||{};
+const now=new Date();$("date").value=now.toISOString().slice(0,10);$("month").value=now.toISOString().slice(0,7);
+function fill(el,arr){el.innerHTML=arr.map(x=>`<option>${x}</option>`).join("")}
+fill($("category"),cats.expense);fill($("bcat"),cats.expense.filter(x=>x!=="Épargne"));
+$("type").onchange=()=>fill($("category"),cats[$("type").value]);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function save(){localStorage.setItem("baraka-v1",JSON.stringify(db));render()}
+$("form").onsubmit=e=>{e.preventDefault();let n=+$("amount").value;if(n<=0)return;db.ops.push({id:Date.now(),type:$("type").value,amount:n,category:$("category").value,date:$("date").value,desc:$("desc").value.trim()});save();e.target.reset();$("date").value=now.toISOString().slice(0,10);$("type").value="expense";fill($("category"),cats.expense)};
+$("budgetForm").onsubmit=e=>{e.preventDefault();let n=+$("limit").value;if(n>0){db.budgets[$("bcat").value]=n;save();$("limit").value=""}};
+function render(){let m=$("month").value,ops=db.ops.filter(x=>x.date.startsWith(m)),ins=ops.filter(x=>x.type==="income").reduce((a,x)=>a+x.amount,0),outs=ops.filter(x=>x.type==="expense").reduce((a,x)=>a+x.amount,0),sv=ops.filter(x=>x.type==="expense"&&x.category==="Épargne").reduce((a,x)=>a+x.amount,0);
+$("in").textContent=fmt(ins);$("out").textContent=fmt(outs);$("balance").textContent=fmt(ins-outs);$("balance").className="value "+(ins>=outs?"green":"red");$("saved").textContent=fmt(sv);
+let totals={};ops.filter(x=>x.type==="expense").forEach(x=>totals[x.category]=(totals[x.category]||0)+x.amount);let entries=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+$("bycat").innerHTML=entries.length?entries.map(([c,v])=>`<div class="row"><b>${esc(c)}</b><b>${fmt(v)}</b></div><div class="bar"><span style="width:${outs?Math.min(100,v/outs*100):0}%"></span></div>`).join(""):'<div class="empty">Aucune dépense ce mois-ci.</div>';
+let recent=[...ops].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,5);$("recent").innerHTML=recent.length?recent.map(x=>`<div class="row"><span>${esc(x.desc||x.category)}<br><small>${x.date}</small></span><b class="${x.type==="income"?"green":"red"}">${x.type==="income"?"+":"−"}${fmt(x.amount)}</b></div>`).join(""):'<div class="empty">Ajoutez votre première opération.</div>';
+let all=[...db.ops].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);$("history").innerHTML=all.map(x=>`<tr><td>${x.date}</td><td>${esc(x.desc||x.category)}</td><td>${esc(x.category)}</td><td class="${x.type==="income"?"green":"red"}">${x.type==="income"?"+":"−"}${fmt(x.amount)}</td><td><button class="danger" data-del="${x.id}">×</button></td></tr>`).join("");$("none").style.display=all.length?"none":"block";
+$("budgetList").innerHTML=Object.entries(db.budgets).length?Object.entries(db.budgets).map(([c,l])=>{let s=totals[c]||0,p=s/l*100;return `<div class="row"><b>${esc(c)}</b><span>${fmt(s)} / ${fmt(l)}</span></div><div class="bar"><span style="width:${Math.min(100,p)}%;background:${p>100?"#b64d4d":"#2e7958"}"></span></div><div class="row"><small>${p>100?"Limite dépassée":Math.round(p)+" % utilisé"}</small><button class="danger" data-bdel="${esc(c)}">Supprimer</button></div>`}).join(""):'<div class="empty">Aucune limite définie.</div>';
+}
+document.addEventListener("click",e=>{if(e.target.dataset.del){db.ops=db.ops.filter(x=>x.id!==+e.target.dataset.del);save()}if(e.target.dataset.bdel){delete db.budgets[e.target.dataset.bdel];save()}});
+$("month").onchange=render;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))});
+$("export").onclick=()=>{let rows=[["Date","Type","Montant FCFA","Catégorie","Description"],...db.ops.map(x=>[x.date,x.type,x.amount,x.category,x.desc])];let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="baraka-donnees.csv";a.click();URL.revokeObjectURL(a.href)};
+// Installation de BARAKA sur téléphone ou ordinateur (navigateurs compatibles).
+let installPrompt=null;
+const installButton=$('installApp');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installButton.hidden=false});
+installButton.addEventListener('click',async()=>{if(!installPrompt)returninstallPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.hidden=true});
+window.addEventListener('appinstalled',()=>{installButton.hidden=true});
+// Préférences visuelles : appliquées et conservées localement.
+const themes={emerald:{bg:'#f4f7f5',card:'#ffffff',g:'#174b3b',g2:'#2e7958',line:'#e3eae5',muted:'#68766e'},sand:{bg:'#f5eddf',card:'#fffaf1',g:'#765a35',g2:'#a7834e',line:'#e8dcc8',muted:'#796b58'},rose:{bg:'#f7ecef',card:'#fff9fa',g:'#81515e',g2:'#b47b89',line:'#ead9df',muted:'#806b72'},night:{bg:'#14251e',card:'#20382d',g:'#d4b779',g2:'#b99a60',line:'#385344',muted:'#b6c5ba'},blue:{bg:'#edf3f8',card:'#ffffff',g:'#315b78',g2:'#5884a5',line:'#dbe5ed',muted:'#647789'}};
+function applyPrefs(){let t=themes[db.preferences.theme||'emerald']||themes.emerald;let r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--card',t.card);r.setProperty('--g',t.g);r.setProperty('--g2',t.g2);r.setProperty('--line',t.line);r.setProperty('--muted',t.muted);document.body.style.color=(db.preferences.theme==='night'?'#f0f4f1':'#203027');r.setProperty('--font-body',db.preferences.bodyFont||'Arial, sans-serif');r.setProperty('--font-title',db.preferences.titleFont||'Georgia, serif');$('bodyFont').value=db.preferences.bodyFont||'Arial, sans-serif';$('titleFont').value=db.preferences.titleFont||'Georgia, serif';$('themeChoice').value=db.preferences.theme||'emerald'}
+function updatePrefs(){db.preferences.bodyFont=$('bodyFont').value;db.preferences.titleFont=$('titleFont').value;db.preferences.theme=$('themeChoice').value;localStorage.setItem('baraka-v1',JSON.stringify(db));applyPrefs()}
+$('bodyFont').onchange=updatePrefs;$('titleFont').onchange=updatePrefs;$('themeChoice').onchange=updatePrefs;
+// Notes textuelles conservées dans le stockage local existant.
+$('noteForm').onsubmit=e=>{e.preventDefault();db.notes.unshift({id:Date.now(),title:$('noteTitle').value.trim(),text:$('noteText').value.trim(),project:$('noteProject').value.trim(),date:new Date().toISOString()});localStorage.setItem('baraka-v1',JSON.stringify(db));e.target.reset();renderNotes()};
+function renderNotes(){let el=$('notesList');if(!db.notes.length){el.innerHTML='<div class="card empty">Aucune note pour le moment.</div>';return}el.innerHTML=db.notes.map(n=>`<div class="card"><div class="row"><b>${esc(n.title)}</b><small>${new Date(n.date).toLocaleDateString('fr-FR')}</small></div>${n.project?`<small>Projet : ${esc(n.project)}</small>`:''}<p>${esc(n.text||'').replace(/\n/g,'<br>')}</p><div class="row" style="justify-content:flex-end"><button class="danger" data-note-del="${n.id}">Supprimer</button></div><audio data-note-audio="${n.id}" controls style="display:none;width:100%"></audio></div>`).join('');loadNoteAudios()}
+// Les fichiers audio sont stockés dans IndexedDB (plus adapté que localStorage aux fichiers volumineux).
+let audioDb=null,mediaRecorder=null,audioChunks=[],pendingAudioNote=null,audioUrls=[];
+function openAudioDB(){return new Promise((resolve,reject)=>{let req=indexedDB.open('baraka-audios',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('audios'))req.result.createObjectStore('audios',{keyPath:'id'})};req.onsuccess=()=>{audioDb=req.result;resolve(audioDb)};req.onerror=()=>reject(req.error)})}
+async function storeAudio(id,blob){await openAudioDB();return new Promise((resolve,reject)=>{let tx=audioDb.transaction('audios','readwrite');tx.objectStore('audios').put({id,blob,type:blob.type});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function loadNoteAudios(){try{await openAudioDB();for(let n of db.notes){let req=audioDb.transaction('audios').objectStore('audios').get(n.id);req.onsuccess=()=>{if(req.result){let a=document.querySelector(`[data-note-audio="${n.id}"]`);if(a){a.src=URL.createObjectURL(req.result.blob);a.style.display='block';audioUrls.push(a.src)}}}}}catch(e){console.warn('Audio indisponible',e)}}
+$('recordAudio').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('audioStatus').textContent='Cet appareil ou ce navigateur ne permet pas l’enregistrement audio ici. Ouvrez BARAKA en HTTPS ou sur localhost.';return}let stream=await navigator.mediaDevices.getUserMedia({audio:true});audioChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data)};mediaRecorder.onstop=async()=>{let blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});let id=Date.now();try{await storeAudio(id,blob);db.notes.unshift({id,title:'Note vocale',text:'Enregistrement audio',project:'',date:new Date().toISOString()});localStorage.setItem('baraka-v1',JSON.stringify(db));$('audioStatus').textContent='Enregistrement conservé sur cet appareil.';let url=URL.createObjectURL(blob);$('audioPreview').src=url;$('audioPreview').style.display='block';audioUrls.push(url);renderNotes()}catch(err){$('audioStatus').textContent='Impossible de conserver cet audio. Vérifiez l’espace disponible.'}stream.getTracks().forEach(t=>t.stop())};mediaRecorder.start();$('recordAudio').disabled=true;$('stopAudio').disabled=false;$('audioStatus').textContent='Enregistrement en cours… Parlez maintenant.'}catch(err){$('audioStatus').textContent='Accès au microphone refusé ou indisponible. Vérifiez les autorisations du navigateur.'}};
+$('stopAudio').onclick=()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.stop();$('recordAudio').disabled=false;$('stopAudio').disabled=true}};
+document.addEventListener('click',async e=>{if(e.target.dataset.noteDel){let id=+e.target.dataset.noteDel;db.notes=db.notes.filter(n=>n.id!==id);localStorage.setItem('baraka-v1',JSON.stringify(db));try{await openAudioDB();let tx=audioDb.transaction('audios','readwrite');tx.objectStore('audios').delete(id)}catch{}renderNotes()}});
+applyPrefs();renderNotes();
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script></body></html>

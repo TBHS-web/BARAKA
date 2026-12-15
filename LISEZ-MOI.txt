@@ -1,0 +1,16 @@
+BARAKA — Application de gestion de budget
+
+INSTALLER SUR UN ORDINATEUR OU UN TÉLÉPHONE
+1. Déployez le contenu de ce dossier sur un hébergement HTTPS (par exemple Netlify).
+2. Ouvrez le lien HTTPS de BARAKA dans Chrome ou Edge.
+3. Utilisez le bouton « Installer BARAKA » lorsqu’il apparaît, ou l’option « Installer l’application » du menu du navigateur.
+4. Sur iPhone/iPad : dans Safari, choisissez Partager puis « Sur l’écran d’accueil » si cette option est disponible.
+
+FONCTIONNEMENT
+- L’application peut fonctionner hors connexion après son premier chargement en ligne.
+- Les revenus, dépenses, budgets, notes et préférences sont enregistrés localement dans le navigateur.
+- Les notes vocales sont stockées localement dans IndexedDB. L’accès au microphone nécessite HTTPS (ou localhost) et votre autorisation.
+- Les données ne sont pas synchronisées automatiquement entre appareils. Utilisez « Exporter mes données » pour sauvegarder les opérations.
+
+IMPORTANT
+Cette version est une application personnelle locale, sans compte utilisateur ni synchronisation cloud. Ne désinstallez pas l’application et n’effacez pas les données du navigateur sans avoir effectué vos sauvegardes.
